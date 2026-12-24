@@ -1,0 +1,215 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Merge Reef</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;color:#eafcff}
+#game{position:fixed;inset:0;background:linear-gradient(180deg,#7fd8f7 0,#2e9fd8 34%,#1466a8 72%,#0b4370 100%)}
+#game:after{content:"🪸  🐚   🪸    🐚  🪸";position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:26px;opacity:.85;pointer-events:none}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px)+12px);z-index:5;display:none;gap:7px}
+.hud.on{display:flex}#hudL{left:10px;flex-direction:column;align-items:flex-start}#hudR{right:10px}
+.pill{background:rgba(4,45,80,.48);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800;backdrop-filter:blur(3px)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:rgba(4,45,80,.48);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;text-align:center;overflow-y:auto;z-index:4}
+.screen.on{display:flex}
+h1{font-size:44px;margin:6px 0 2px;text-shadow:0 3px 14px rgba(0,60,110,.5)}
+.sub{margin:4px 0 14px;font-size:16px;max-width:430px;line-height:1.45}
+.badge{font-size:12px;font-weight:900;letter-spacing:.14em;color:#dff6ff;border:1.5px solid #dff6ff;border-radius:999px;padding:5px 14px;background:rgba(4,45,80,.3)}
+.tag{font-size:14px;font-weight:800;margin-top:16px}
+.btn{display:block;width:min(320px,86vw);margin:7px auto;padding:15px;border:none;border-radius:999px;font-size:19px;font-weight:900;cursor:pointer;color:#5c2e00;background:linear-gradient(180deg,#ffd97a,#ff9d45);box-shadow:0 6px 18px rgba(0,50,90,.4)}
+.btn.alt{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);box-shadow:none;font-size:16px;padding:12px}
+.btn:active{transform:scale(.97)}
+.big{font-size:64px;line-height:1.1}
+#boardWrap{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:104px 10px 96px}
+#boardWrap.on{display:flex}
+#board{display:grid;gap:8px;background:rgba(4,60,105,.55);padding:10px;border-radius:20px;box-shadow:0 14px 32px rgba(0,40,80,.45)}
+.tile{border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;
+ background:rgba(255,255,255,.14);transition:transform .14s}
+.tile .emo{line-height:1.05}
+.tile.pop{animation:pop .3s ease}@keyframes pop{45%{transform:scale(1.16)}}
+#bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px)+40px);display:none;justify-content:center;gap:10px;z-index:5}
+#bar.on{display:flex}
+.barbtn{padding:11px 20px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:rgba(4,45,80,.55);color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.lvgrid{display:grid;grid-template-columns:repeat(4,72px);gap:10px;justify-content:center;margin:10px 0}
+.lv{height:72px;border-radius:16px;border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:15px;cursor:pointer}
+.lv small{display:block;font-size:12px;color:#ffd23f}
+.lv.locked{opacity:.4;cursor:default}
+.stars{font-size:48px;color:#ffd23f;letter-spacing:8px}
+.panel{background:rgba(4,45,80,.55);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:18px 22px;max-width:410px;line-height:1.6;font-size:15px;text-align:left}
+.confetti{position:absolute;top:-10px;font-size:20px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+</style></head><body><div id="game">
+<div class="hud" id="hudL"><div class="pill" id="hudLevel">Level 1 · 🎯 128</div><div class="pill" id="hudScore">Score 0</div></div>
+<div class="hud" id="hudR"><div class="pill" id="hudBest">Best 0</div><button class="iconbtn" id="muteBtn" aria-label="Sound">♪</button><button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+<div id="boardWrap"><div id="board"></div></div>
+<div id="bar"><button class="barbtn" id="undoBtn">↩ Undo</button><button class="barbtn" id="restartBtn2">🔄 Restart</button></div>
+
+<div class="screen on" id="menu">
+ <div class="badge">NOPOP · AD-FREE GAMES AND APPS</div><div class="big">🐙🪸</div>
+ <h1>Merge Reef</h1><p class="sub">Swipe to slide the sea creatures together. Two of a kind merge into a bigger creature — can you grow the legendary Reef Dragon? 12 levels of merging fun.</p>
+ <button class="btn" id="playBtn">▶ Play</button>
+ <button class="btn alt" id="levelsBtn">Levels</button>
+ <button class="btn alt" id="howBtn">How to play</button>
+ <div class="tag">No ads. No popups. Just play.</div>
+</div>
+
+<div class="screen" id="levels"><h1 style="font-size:32px">Levels</h1><p class="sub">Reach the target creature to finish each level.</p><div id="lvBox"></div>
+<button class="btn alt" data-back>← Back</button></div>
+
+<div class="screen" id="how"><h1 style="font-size:32px">How to play</h1>
+<div class="panel">👆 <b>Swipe</b> up, down, left or right — every creature slides that way. When two matching creatures bump, they <b>merge</b> into the next one: 🐚+🐚=🦀, 🦀+🦀=🐠 … all the way to the 🐉 Reef Dragon!<br><br>
+🎯 Each level has a <b>target</b> creature. Reach it to win stars, then keep merging in endless mode if you like. A new creature appears after every swipe, so plan ahead — if the reef fills up with no merges left, the dive ends.<br><br>
+↩ Made a splash you regret? <b>Undo</b> takes back your last swipe.</div>
+<button class="btn" data-back>← Back</button></div>
+
+<div class="screen" id="pause"><h1 style="font-size:34px">Paused</h1>
+<button class="btn" id="resumeBtn">▶ Resume</button>
+<button class="btn alt" id="restartBtn">Restart level</button>
+<button class="btn alt" id="quitBtn">Menu</button></div>
+
+<div class="screen" id="done"><div class="big" id="doneFace">🐉</div><h1 style="font-size:34px" id="doneTitle">Target reached!</h1>
+<div class="stars" id="doneStars">★★★</div><p class="sub" id="doneInfo"></p>
+<button class="btn" id="nextBtn">Next level ▶</button>
+<button class="btn alt" id="endlessBtn">Keep merging ∞</button>
+<button class="btn alt" id="doneMenuBtn">Menu</button></div>
+</div>
+<script>
+"use strict";
+const CREATURES={2:["🐚","#ffe3ec"],4:["🦀","#ffd6c2"],8:["🐠","#fff3b0"],16:["🐡","#d8f7c2"],
+ 32:["🦑","#ffc9e3"],64:["🐙","#e3c9ff"],128:["🦈","#c2e8ff"],256:["🐬","#b8f1ff"],
+ 512:["🐳","#a8d8ff"],1024:["🐋","#9fc2ff"],2048:["🐉","#ffe97a"],4096:["👑","#ffd23f"]};
+const TARGETS=[64,128,128,256,256,256,512,512,512,1024,1024,2048];
+const LEVELS=TARGETS.length;
+function emptyBoard(n){return Array.from({length:n},()=>new Array(n).fill(0));}
+function slideLine(line){
+  const vals=line.filter(v=>v),out=[],merged=[];let gained=0;
+  for(let i=0;i<vals.length;i++){
+    if(i+1<vals.length&&vals[i]===vals[i+1]){out.push(vals[i]*2);gained+=vals[i]*2;merged.push(out.length-1);i++;}
+    else out.push(vals[i]);}
+  while(out.length<line.length)out.push(0);
+  return{line:out,gained,merged};}
+function move(board,dir){ // dir: 0 left 1 right 2 up 3 down
+  const n=board.length,next=emptyBoard(n);let gained=0;const mergedCells=[];
+  for(let i=0;i<n;i++){
+    let line=[];
+    for(let j=0;j<n;j++)line.push(dir===0?board[i][j]:dir===1?board[i][n-1-j]:dir===2?board[j][i]:board[n-1-j][i]);
+    const r=slideLine(line);gained+=r.gained;
+    r.line.forEach((v,j)=>{
+      const x=dir===0?j:dir===1?n-1-j:i, y=dir===2?j:dir===3?n-1-j:i;
+      if(dir<2)next[i][x]=v;else next[y][i]=v;});
+    r.merged.forEach(j=>{const x=dir===0?j:dir===1?n-1-j:i,y=dir===2?j:dir===3?n-1-j:i;
+      mergedCells.push(dir<2?[i,x]:[y,i]);});}
+  const changed=JSON.stringify(next)!==JSON.stringify(board);
+  return{board:next,gained,changed,mergedCells};}
+function spawn(board,rng){const empty=[];
+  board.forEach((row,y)=>row.forEach((v,x)=>{if(!v)empty.push([y,x]);}));
+  if(!empty.length)return null;
+  const[y,x]=empty[Math.floor(rng()*empty.length)];
+  board[y][x]=rng()<0.9?2:4;return[y,x];}
+function maxTile(board){return Math.max(...board.flat());}
+function canMove(board){const n=board.length;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(!board[y][x])return true;
+    if(x+1<n&&board[y][x]===board[y][x+1])return true;
+    if(y+1<n&&board[y][x]===board[y+1][x])return true;}
+  return false;}
+function starsFor(score,target,moves){const par=target*6;
+  return score>=par*1.4?3:score>=par*0.8?2:1;}
+if(typeof module!=="undefined")module.exports={slideLine,move,spawn,maxTile,canMove,starsFor,TARGETS,CREATURES};
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("mergereef_"+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem("mergereef_"+k,JSON.stringify(v));}catch(e){}}};
+let save=store.get("save",{unlocked:1,stars:{},best:0,muted:false});
+let level=0,board=emptyBoard(4),score=0,moves=0,history=[],playing=false,won=false,endless=false;
+let AC=null;
+function beep(f,d){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.13));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.13));}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+function show(id){["menu","levels","how","pause","done"].forEach(s=>$(s).classList.toggle("on",s===id));
+ const inGame=!id;$("boardWrap").classList.toggle("on",inGame);$("bar").classList.toggle("on",inGame);
+ $("hudL").classList.toggle("on",inGame);$("hudR").classList.toggle("on",inGame);}
+function startLevel(lv){level=lv;board=emptyBoard(4);score=0;moves=0;history=[];
+ playing=true;won=false;endless=false;
+ spawn(board,Math.random);spawn(board,Math.random);
+ updateHud();render([]);show(null);}
+function updateHud(){const t=TARGETS[level];
+ $("hudLevel").textContent="Lv "+(level+1)+" · 🎯 "+(CREATURES[t]?CREATURES[t][0]:"")+" "+t;
+ $("hudScore").textContent="Score "+score;
+ $("hudBest").textContent="Best "+Math.max(save.best,score);}
+function render(popCells){const b=$("board");b.innerHTML="";
+ const size=Math.min(innerWidth-40,innerHeight-230,430),cell=Math.floor((size-20-24)/4);
+ b.style.gridTemplateColumns="repeat(4,"+cell+"px)";
+ board.forEach((row,y)=>row.forEach((v,x)=>{const t=document.createElement("div");
+  t.className="tile";t.style.width=cell+"px";t.style.height=cell+"px";
+  if(popCells.some(([py,px])=>py===y&&px===x))t.classList.add("pop");
+  if(v){const c=CREATURES[v]||["👑","#ffd23f"];t.style.background=c[1];t.style.color="#14405e";
+   t.innerHTML='<span class="emo" style="font-size:'+Math.round(cell*.42)+'px">'+c[0]+
+     '</span><span style="font-size:'+Math.round(cell*.24)+'px">'+v+"</span>";}
+  b.appendChild(t);}));}
+function doMove(dir){if(!playing)return;
+ const r=move(board,dir);if(!r.changed){beep(180,.08);return;}
+ history.push({board:JSON.stringify(board),score,moves});if(history.length>30)history.shift();
+ board=r.board;score+=r.gained;moves++;
+ const spawned=spawn(board,Math.random);
+ beep(r.gained?620+Math.min(500,r.gained):420,.11);if(r.gained)buzz(18);
+ updateHud();render(r.mergedCells.concat(spawned?[spawned]:[]));
+ const target=TARGETS[level];
+ if(!won&&maxTile(board)>=target){won=true;setTimeout(()=>finish(true),450);return;}
+ if(!canMove(board))setTimeout(()=>finish(false),450);}
+function finish(reached){playing=false;
+ if(score>save.best)save.best=score;
+ let s=0;
+ if(reached){s=starsFor(score,TARGETS[level],moves);
+  save.stars[level]=Math.max(save.stars[level]||0,s);
+  save.unlocked=Math.max(save.unlocked,Math.min(LEVELS,level+2));}
+ store.set("save",save);
+ const best=maxTile(board),c=CREATURES[best]||["👑"];
+ $("doneFace").textContent=reached?c[0]:"🪸";
+ $("doneTitle").textContent=reached?(level===LEVELS-1?"Reef Dragon found! 🐉":"Target reached!"):"The reef is full!";
+ $("doneStars").textContent=reached?("★★★".slice(0,s)+"☆☆☆".slice(0,3-s)):"";
+ $("doneInfo").textContent="Biggest creature: "+c[0]+" "+best+" · Score "+score+" · Moves "+moves+
+  (reached?"":" · Target was "+TARGETS[level]+" — dive again!");
+ $("nextBtn").style.display=reached&&level<LEVELS-1?"":"none";
+ $("endlessBtn").style.display=reached&&canMove(board)?"":"none";
+ show("done");
+ if(reached){beep(784,.2);setTimeout(()=>beep(988,.2),150);setTimeout(()=>beep(1319,.35),300);
+  for(let i=0;i<30;i++){const cf=document.createElement("div");cf.className="confetti";
+   cf.textContent=["🐠","🫧","⭐","🐙"][i%4];cf.style.left=Math.random()*100+"vw";
+   cf.style.animationDelay=(Math.random()*.8)+"s";$("game").appendChild(cf);setTimeout(()=>cf.remove(),3800);}}}
+function buildLevels(){const box=$("lvBox");box.innerHTML="";
+ const g=document.createElement("div");g.className="lvgrid";
+ TARGETS.forEach((t,lv)=>{const b=document.createElement("button");b.className="lv";
+  const locked=lv+1>save.unlocked;if(locked)b.classList.add("locked");
+  b.innerHTML=locked?"🔒":(CREATURES[t][0]+" "+t+"<small>Lv "+(lv+1)+" "+"★".repeat(save.stars[lv]||0)+"</small>");
+  b.onclick=()=>{if(!locked)startLevel(lv);};g.appendChild(b);});
+ box.appendChild(g);}
+let tx=0,ty=0;
+addEventListener("touchstart",e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener("touchend",e=>{if(!playing)return;
+ const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ doMove(Math.abs(dx)>Math.abs(dy)?(dx>0?1:0):(dy>0?3:2));},{passive:true});
+addEventListener("keydown",e=>{const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3};
+ if(e.key in m){e.preventDefault();doMove(m[e.key]);}});
+$("undoBtn").onclick=()=>{if(!history.length)return;const h=history.pop();
+ board=JSON.parse(h.board);score=h.score;moves=h.moves;playing=true;won=false;
+ updateHud();render([]);beep(440,.1);};
+$("restartBtn2").onclick=()=>startLevel(level);
+$("playBtn").onclick=()=>startLevel(Math.min(save.unlocked,LEVELS)-1);
+$("levelsBtn").onclick=()=>{buildLevels();show("levels");};
+$("howBtn").onclick=()=>show("how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("menu"));
+$("pauseBtn").onclick=()=>show("pause");
+$("resumeBtn").onclick=()=>show(null);
+$("restartBtn").onclick=()=>startLevel(level);
+$("quitBtn").onclick=()=>{playing=false;show("menu");};
+$("nextBtn").onclick=()=>startLevel(level+1);
+$("endlessBtn").onclick=()=>{endless=true;playing=true;show(null);};
+$("doneMenuBtn").onclick=()=>show("menu");
+$("muteBtn").textContent=save.muted?"✕":"♪";
+$("muteBtn").onclick=()=>{save.muted=!save.muted;store.set("save",save);$("muteBtn").textContent=save.muted?"✕":"♪";};
+addEventListener("resize",()=>{if(playing)render([]);});
+}
+</script></body></html>
